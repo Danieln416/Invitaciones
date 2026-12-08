@@ -218,6 +218,7 @@
   </main>
 
   <script>
+    const SERVER_URL = "https://TU-SERVIDOR.com";
     const adminForm = document.getElementById("adminForm");
     const resultBox = document.getElementById("resultBox");
     const targetName = document.getElementById("targetName");
@@ -267,7 +268,7 @@
 
     async function syncGuestsFromServer() {
       try {
-        const res = await fetch("/api/invitados");
+        const res = await fetch(`${SERVER_URL}/api/invitados`);
         if (!res.ok) return;
         const serverList = await res.json();
         if (Array.isArray(serverList) && serverList.length > 0) {
@@ -288,7 +289,7 @@
 
     async function loadRsvps() {
       try {
-        const res = await fetch("/api/rsvp");
+        const res = await fetch(`${SERVER_URL}/api/rsvp`);
         if (!res.ok) return;
         const list = await res.json();
         rsvpCountEl.textContent = list.length;
@@ -352,7 +353,7 @@
 
     async function loadRsvps() {
       try {
-        const res = await fetch("/api/rsvp");
+        const res = await fetch(`${SERVER_URL}/api/rsvp`);
         if (!res.ok) return;
         const list = await res.json();
         rsvpCountEl.textContent = list.length;
@@ -401,7 +402,7 @@
         saveGuests(guests);
       }
 
-      fetch("/api/invitados", {
+      fetch(`${SERVER_URL}/api/invitados`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
