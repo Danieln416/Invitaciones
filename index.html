@@ -331,6 +331,14 @@
       border-radius: 12px;
       padding: 1rem 1.1rem;
       border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .detail-item--center {
+      grid-column: 1 / -1;
+      max-width: 320px;
+      width: 100%;
+      justify-self: center;
     }
 
     .detail-label {
@@ -525,7 +533,7 @@
           <div class="detail-value" id="eventTimeText">12:30 p.m.</div>
           <div class="detail-sub">Recepción y brindis de bienvenida</div>
         </div>
-        <div class="detail-item">
+        <div class="detail-item detail-item--center">
           <div class="detail-label">Lugar</div>
           <div class="detail-value" id="eventAddress">Av. Calle 7 #6-42</div>
         </div>
@@ -559,7 +567,15 @@
         <p id="rsvpResultText">Tu lugar está reservado. Agrega el evento a tu calendario o envíame tu confirmación por WhatsApp:</p>
         <div class="actions-row">
           <a id="googleCalBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
-            📅 Agregar a Google Calendar
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M18 4h-1V2h-2v2H9V2H7v2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+              <path fill="#fff" d="M6 9h12v9H6z"/>
+              <path fill="#34A853" d="M18 20h-4v-2h4z"/>
+              <path fill="#FBBC05" d="M6 20h4v-2H6z"/>
+              <path fill="#EA4335" d="M18 9v5h2V9z"/>
+              <text x="12" y="16" text-anchor="middle" font-size="7" font-weight="700" font-family="sans-serif" fill="#1967D2">19</text>
+            </svg>
+            Agregar a Google Calendar
           </a>
           <button type="button" id="icsDownloadBtn" class="btn btn-outline">
             🍎 Descargar para Apple / Outlook (.ics)
