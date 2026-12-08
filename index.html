@@ -609,8 +609,8 @@
       mapsUrl: "https://maps.app.goo.gl/xokJSmuzttgTxDT4A?g_st=ic",
       // Número de WhatsApp con código de país, sin '+' ni espacios (ej. 573001234567)
       whatsappNumber: "573225853732",
-      // Pega aquí la URL de tu Google Apps Script para guardar confirmaciones en Google Sheets
-      googleScriptUrl: ""
+      // Endpoint del servidor para guardar confirmaciones
+      apiUrl: "/api/rsvp"
     };
 
     // Poblar datos en la página
@@ -693,10 +693,9 @@
         return;
       }
 
-      if (EVENT_CONFIG.googleScriptUrl) {
-        fetch(EVENT_CONFIG.googleScriptUrl, {
+      if (EVENT_CONFIG.apiUrl) {
+        fetch(EVENT_CONFIG.apiUrl, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             nombre: guestName,
