@@ -198,6 +198,13 @@
       </div>
       <span id="copiedMsg" class="copied-msg">¡Enlace copiado al portapapeles!</span>
     </div>
+
+    <section id="guestListSection" style="display:none; margin-top:1.75rem; border-top:1px solid var(--border); padding-top:1.25rem;">
+      <h2 style="font-family:var(--font-serif); font-size:1.45rem; color:var(--accent); margin-bottom:0.75rem;">
+        Lista de invitados generados (<span id="guestCount">0</span>)
+      </h2>
+      <ul id="guestList" style="list-style:none; display:grid; gap:0.6rem;"></ul>
+    </section>
   </main>
 
   <script>
@@ -230,6 +237,57 @@
       });
     }
 
+    const guestListSection = document.getElementById("guestListSection");
+    const guestListEl = document.getElementById("guestList");
+    const guestCountEl = document.getElementById("guestCount");
+    const STORAGE_KEY = "invitacion_grado_invitados";
+
+    function loadGuests() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveGuests(guests) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
+      renderGuests();
+    }
+
+    function renderGuests() {
+      const guests = loadGuests();
+      guestCountEl.textContent = guests.length;
+      if (guests.length === 0) {
+        guestListSection.style.display = "none";
+        return;
+      }
+      guestListSection.style.display = "block";
+      guestListEl.innerHTML = "";
+      guests.forEach((g, idx) => {
+        const li = document.createElement("li");
+        li.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.65rem 0.85rem; background:var(--bg); border:1px solid var(--border); border-radius:10px; font-size:0.9rem;";
+        li.innerHTML = `
+          <span><strong>${g.name}</strong></span>
+          <span style="display:flex; gap:0.4rem;">
+            <a href="${g.waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.8rem;">WhatsApp</a>
+            <button type="button" data-idx="${idx}" class="btn btn-outline remove-guest-btn" style="padding:0.35rem 0.65rem; font-size:0.8rem;">✕</button>
+          </span>
+        `;
+        guestListEl.appendChild(li);
+      });
+
+      guestListEl.querySelectorAll(".remove-guest-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const list = loadGuests();
+          list.splice(Number(btn.dataset.idx), 1);
+          saveGuests(list);
+        });
+      });
+    }
+
+    renderGuests();
+
     adminForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("guestName").value.trim();
@@ -244,9 +302,16 @@
       previewBtn.href = inviteUrl;
 
       const message = `¡Hola ${name}! 🎓 Te invito a mi almuerzo de grado en Ingeniería Electrónica el sábado 19 de diciembre a la 1:00 p.m. Abre tu invitación aquí para confirmar:\n${inviteUrl}`;
-      waSendBtn.href = phone
+      const waUrl = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
         : `https://wa.me/?text=${encodeURIComponent(message)}`;
+      waSendBtn.href = waUrl;
+
+      const guests = loadGuests();
+      if (!guests.some((g) => g.name.toLowerCase() === name.toLowerCase())) {
+        guests.unshift({ name, inviteUrl, waUrl });
+        saveGuests(guests);
+      }
 
       copiedMsg.style.display = "none";
       resultBox.classList.add("is-visible");
