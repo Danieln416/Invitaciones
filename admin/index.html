@@ -218,7 +218,8 @@
   </main>
 
   <script>
-    const SERVER_URL = "";
+    // Pega aquí la URL de tu Google Apps Script (la misma que en index.html)
+    const GOOGLE_SCRIPT_URL = "";
     const adminForm = document.getElementById("adminForm");
     const resultBox = document.getElementById("resultBox");
     const targetName = document.getElementById("targetName");
@@ -266,32 +267,27 @@
       renderGuests();
     }
 
-    async function syncGuestsFromServer() {
-      try {
-        const res = await fetch(`${SERVER_URL}/api/invitados`);
-        if (!res.ok) return;
-        const serverList = await res.json();
-        if (Array.isArray(serverList) && serverList.length > 0) {
-          const mapped = serverList.map((g) => ({
-            name: g.nombre,
-            inviteUrl: g.inviteUrl,
-            waUrl: g.waUrl
-          }));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
-          renderGuests();
-        }
-      } catch {}
-    }
-
     const rsvpListEl = document.getElementById("rsvpList");
     const rsvpCountEl = document.getElementById("rsvpCount");
     const refreshRsvpBtn = document.getElementById("refreshRsvpBtn");
 
-    async function loadRsvps() {
+    async function loadFromSheets() {
+      if (!GOOGLE_SCRIPT_URL) {
+        rsvpListEl.innerHTML = `<li style="color:var(--muted); font-size:0.88rem;">Falta pegar la URL de Google Apps Script para ver las confirmaciones aquí.</li>`;
+        return;
+      }
       try {
-        const res = await fetch(`${SERVER_URL}/api/rsvp`);
+        const res = await fetch(GOOGLE_SCRIPT_URL);
         if (!res.ok) return;
-        const list = await res.json();
+        const data = await res.json();
+
+        const invited = Array.isArray(data.invitados) ? data.invitados : [];
+        if (invited.length > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(invited));
+          renderGuests();
+        }
+
+        const list = Array.isArray(data.confirmaciones) ? data.confirmaciones : [];
         rsvpCountEl.textContent = list.length;
         rsvpListEl.innerHTML = "";
         if (list.length === 0) {
@@ -306,13 +302,12 @@
           rsvpListEl.appendChild(li);
         });
       } catch {
-        rsvpListEl.innerHTML = `<li style="color:var(--muted); font-size:0.88rem;">Conecta el servidor Node.js para ver las confirmaciones aquí.</li>`;
+        rsvpListEl.innerHTML = `<li style="color:var(--muted); font-size:0.88rem;">No se pudo conectar con Google Sheets.</li>`;
       }
     }
 
-    refreshRsvpBtn.addEventListener("click", loadRsvps);
-    loadRsvps();
-    syncGuestsFromServer();
+    refreshRsvpBtn.addEventListener("click", loadFromSheets);
+    loadFromSheets();
 
     function renderGuests() {
       const guests = loadGuests();
@@ -347,36 +342,6 @@
 
     renderGuests();
 
-    const rsvpListEl = document.getElementById("rsvpList");
-    const rsvpCountEl = document.getElementById("rsvpCount");
-    const refreshRsvpBtn = document.getElementById("refreshRsvpBtn");
-
-    async function loadRsvps() {
-      try {
-        const res = await fetch(`${SERVER_URL}/api/rsvp`);
-        if (!res.ok) return;
-        const list = await res.json();
-        rsvpCountEl.textContent = list.length;
-        rsvpListEl.innerHTML = "";
-        if (list.length === 0) {
-          rsvpListEl.innerHTML = `<li style="color:var(--muted); font-size:0.88rem;">Aún no hay confirmaciones.</li>`;
-          return;
-        }
-        list.forEach((item) => {
-          const li = document.createElement("li");
-          li.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.65rem 0.85rem; background:var(--bg); border:1px solid var(--border); border-radius:10px; font-size:0.9rem;";
-          const badge = item.asiste === "Sí" ? "✅ Sí asiste" : "❌ No asiste";
-          li.innerHTML = `<span><strong>${item.nombre}</strong></span><span>${badge}</span>`;
-          rsvpListEl.appendChild(li);
-        });
-      } catch {
-        rsvpListEl.innerHTML = `<li style="color:var(--muted); font-size:0.88rem;">Conecta el servidor Node.js para ver las confirmaciones aquí.</li>`;
-      }
-    }
-
-    refreshRsvpBtn.addEventListener("click", loadRsvps);
-    loadRsvps();
-
     adminForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("guestName").value.trim();
@@ -402,16 +367,19 @@
         saveGuests(guests);
       }
 
-      fetch(`${SERVER_URL}/api/invitados`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre: name,
-          inviteUrl,
-          waUrl,
-          fecha: new Date().toLocaleString("es-CO")
-        })
-      }).catch(() => {});
+      if (GOOGLE_SCRIPT_URL) {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            tipo: "invitado",
+            nombre: name,
+            inviteUrl,
+            waUrl,
+            fecha: new Date().toLocaleString("es-CO")
+          })
+        }).catch(() => {});
+      }
 
       copiedMsg.style.display = "none";
       resultBox.classList.add("is-visible");
