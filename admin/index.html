@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin · Generador de Invitaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #fffdf9;
+      --ink: #1f2421;
+      --muted: #5f655e;
+      --accent: #1b4332;
+      --accent-soft: #2d6a4f;
+      --gold: #c59b45;
+      --border: rgba(31, 36, 33, 0.12);
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(31, 36, 33, 0.06);
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: 2.1rem;
+      color: var(--accent);
+      margin: 0.25rem 0 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.78rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 1.5rem;
+      padding: 1.15rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      gap: 0.85rem;
+    }
+
+    .result-box.is-visible {
+      display: grid;
+    }
+
+    .link-preview {
+      font-size: 0.82rem;
+      word-break: break-all;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.78rem 1.25rem;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .copied-msg {
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="eyebrow">Panel Admin</span>
+    <h1>Generar Invitación</h1>
+    <p class="subtitle">Escribe el nombre del invitado para crear su enlace personalizado y enviarlo por WhatsApp.</p>
+
+    <form id="adminForm" class="form-grid">
+      <div class="field">
+        <label for="guestName">Nombre del invitado</label>
+        <input id="guestName" type="text" required placeholder="Ej. Camila Rodríguez" />
+      </div>
+
+      <div class="field">
+        <label for="guestPhone">WhatsApp del invitado (opcional, con código de país)</label>
+        <input id="guestPhone" type="tel" placeholder="Ej. 573001234567 (si lo dejas vacío, eliges el contacto en WhatsApp)" />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Generar invitación</button>
+    </form>
+
+    <div id="resultBox" class="result-box">
+      <strong>Invitación lista para <span id="targetName"></span>:</strong>
+      <div id="linkPreview" class="link-preview"></div>
+
+      <div class="actions">
+        <a id="waSendBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+          💬 Enviar por WhatsApp
+        </a>
+        <button type="button" id="copyBtn" class="btn btn-outline">📋 Copiar enlace</button>
+        <a id="previewBtn" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer">
+          👁️ Ver invitación
+        </a>
+      </div>
+      <span id="copiedMsg" class="copied-msg">¡Enlace copiado al portapapeles!</span>
+    </div>
+  </main>
+
+  <script>
+    const adminForm = document.getElementById("adminForm");
+    const resultBox = document.getElementById("resultBox");
+    const targetName = document.getElementById("targetName");
+    const linkPreview = document.getElementById("linkPreview");
+    const waSendBtn = document.getElementById("waSendBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const previewBtn = document.getElementById("previewBtn");
+    const copiedMsg = document.getElementById("copiedMsg");
+
+    adminForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("guestName").value.trim();
+      const phone = document.getElementById("guestPhone").value.replace(/\D/g, "");
+      if (!name) return;
+
+      const baseUrl = window.location.origin;
+      const inviteUrl = `${baseUrl}/?invitado=${encodeURIComponent(name)}`;
+
+      targetName.textContent = name;
+      linkPreview.textContent = inviteUrl;
+      previewBtn.href = inviteUrl;
+
+      const message = `¡Hola ${name}! 🎓 Te invito a mi almuerzo de grado en Ingeniería Electrónica el sábado 12 de diciembre a la 1:00 p.m. Abre tu invitación aquí para confirmar:\n${inviteUrl}`;
+      waSendBtn.href = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+        : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+      copiedMsg.style.display = "none";
+      resultBox.classList.add("is-visible");
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(linkPreview.textContent);
+      copiedMsg.style.display = "block";
+    });
+  </script>
+</body>
+</html>

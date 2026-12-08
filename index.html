@@ -483,7 +483,7 @@
       >
         <div class="envelope-back"></div>
         <div class="envelope-card-preview">
-          <span>Almuerzo de Grado</span>
+          <span id="previewFor">Almuerzo de Grado</span>
           <strong id="previewName">Sofía Martínez</strong>
         </div>
         <div class="envelope-front"></div>
@@ -541,38 +541,23 @@
 
     <section class="card">
       <h2 class="section-title">Confirma tu asistencia</h2>
-      <form class="rsvp-form" id="rsvpForm">
-        <div class="field">
-          <label for="guestName">Tu nombre completo</label>
-          <input id="guestName" name="guestName" type="text" required autocomplete="name" placeholder="Ej. Camila Rodríguez" />
+      <div class="rsvp-form" id="rsvpForm">
+        <div class="field" id="guestNameField">
+          <label for="guestName">Tu nombre</label>
+          <input id="guestName" name="guestName" type="text" autocomplete="name" placeholder="Ej. Camila Rodríguez" />
         </div>
 
-        <div class="field">
-          <label for="guestCount">Número de asistentes</label>
-          <select id="guestCount" name="guestCount" required>
-            <option value="1">1 persona</option>
-            <option value="2">2 personas</option>
-            <option value="3">3 personas</option>
-            <option value="4">4 personas</option>
-          </select>
-        </div>
+        <p id="personalizedGreeting" style="display:none; text-align:center; font-weight:600; color:var(--accent);"></p>
 
-        <div class="field">
-          <label for="dietaryNotes">Restricciones alimentarias o alergias (opcional)</label>
-          <input id="dietaryNotes" name="dietaryNotes" type="text" placeholder="Ej. Vegetariano, sin gluten, ninguna" />
+        <div class="actions-row" style="margin-top:0.5rem;">
+          <button type="button" id="confirmYesBtn" class="btn btn-primary">✅ Sí, confirmo</button>
+          <button type="button" id="confirmNoBtn" class="btn btn-outline">❌ No podré asistir</button>
         </div>
-
-        <div class="field">
-          <label for="guestMessage">Mensaje para el graduado (opcional)</label>
-          <textarea id="guestMessage" name="guestMessage" rows="2" placeholder="¡Muchas felicidades!"></textarea>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Confirmar asistencia</button>
-      </form>
+      </div>
 
       <div class="rsvp-success" id="rsvpSuccess" aria-live="polite">
-        <h3>¡Gracias por confirmar!</h3>
-        <p>Tu lugar está reservado. Ahora puedes guardar el evento en tu calendario o enviarme tu confirmación por WhatsApp:</p>
+        <h3 id="rsvpResultTitle">¡Gracias por confirmar!</h3>
+        <p id="rsvpResultText">Tu lugar está reservado. Agrega el evento a tu calendario o envíame tu confirmación por WhatsApp:</p>
         <div class="actions-row">
           <a id="googleCalBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
             📅 Agregar a Google Calendar
@@ -581,7 +566,7 @@
             🍎 Descargar para Apple / Outlook (.ics)
           </button>
           <a id="whatsappBtn" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer">
-            💬 Enviar confirmación por WhatsApp
+            💬 Enviar por WhatsApp
           </a>
         </div>
       </div>
@@ -599,12 +584,12 @@
     const EVENT_CONFIG = {
       graduateName: "Daniel Camilo Rodríguez Ramírez",
       initials: "DC",
-      degree: "Graduación en Ingeniería de Sistemas",
-      dateText: "Sábado, 19 de Diciembre de 2026",
-      timeText: "12:30 p.m.",
+      degree: "Graduación en Ingeniería Electrónica",
+      dateText: "Sábado, 12 de Diciembre de 2026",
+      timeText: "1:00 p.m.",
       // Formato ISO para cuenta regresiva y calendario (Año-Mes-DíaTHora:Minuto:Segundo)
-      startISO: "2026-12-19T12:30:00",
-      endISO: "2026-12-19T16:30:00",
+      startISO: "2026-12-12T13:00:00",
+      endISO: "2026-12-12T17:00:00",
       venue: "Restaurante Jardín del Valle",
       address: "Av. Calle 7 #6-42",
       mapsUrl: "https://maps.app.goo.gl/xokJSmuzttgTxDT4A?g_st=ic",
@@ -661,19 +646,37 @@
       return isoString.replace(/[-:]/g, "").split(".")[0];
     }
 
+    // Invitado personalizado desde la URL (?invitado=Nombre)
+    const params = new URLSearchParams(window.location.search);
+    const invitedGuest = params.get("invitado")?.trim() || "";
+    const guestNameInput = document.getElementById("guestName");
+    const guestNameField = document.getElementById("guestNameField");
+    const personalizedGreeting = document.getElementById("personalizedGreeting");
+
+    if (invitedGuest) {
+      document.getElementById("previewFor").textContent = `Para: ${invitedGuest}`;
+      guestNameInput.value = invitedGuest;
+      guestNameField.style.display = "none";
+      personalizedGreeting.textContent = `Hola ${invitedGuest}, ¿nos acompañas?`;
+      personalizedGreeting.style.display = "block";
+    }
+
     // Confirmación RSVP + Calendario + WhatsApp
     const rsvpForm = document.getElementById("rsvpForm");
     const rsvpSuccess = document.getElementById("rsvpSuccess");
+    const rsvpResultTitle = document.getElementById("rsvpResultTitle");
+    const rsvpResultText = document.getElementById("rsvpResultText");
     const googleCalBtn = document.getElementById("googleCalBtn");
     const icsDownloadBtn = document.getElementById("icsDownloadBtn");
     const whatsappBtn = document.getElementById("whatsappBtn");
 
-    rsvpForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const guestName = document.getElementById("guestName").value.trim();
-      const guestCount = document.getElementById("guestCount").value;
-      const dietaryNotes = document.getElementById("dietaryNotes").value.trim() || "Ninguna";
-      const guestMessage = document.getElementById("guestMessage").value.trim();
+    function handleRsvp(attending) {
+      const guestName = guestNameInput.value.trim();
+      if (!guestName) {
+        guestNameInput.focus();
+        guestNameInput.reportValidity();
+        return;
+      }
 
       const title = `Almuerzo de Grado - ${EVENT_CONFIG.graduateName}`;
       const details = `Celebración de ${EVENT_CONFIG.degree}.`;
@@ -681,54 +684,62 @@
       const startStamp = toCalendarStamp(EVENT_CONFIG.startISO);
       const endStamp = toCalendarStamp(EVENT_CONFIG.endISO);
 
-      // 1. Enlace a Google Calendar
-      const gcalUrl = new URL("https://calendar.google.com/calendar/render");
-      gcalUrl.searchParams.set("action", "TEMPLATE");
-      gcalUrl.searchParams.set("text", title);
-      gcalUrl.searchParams.set("dates", `${startStamp}/${endStamp}`);
-      gcalUrl.searchParams.set("details", details);
-      gcalUrl.searchParams.set("location", location);
-      googleCalBtn.href = gcalUrl.toString();
+      if (attending) {
+        rsvpResultTitle.textContent = "¡Gracias por confirmar!";
+        rsvpResultText.textContent = "Tu lugar está reservado. Agrega el evento a tu calendario o envíame tu confirmación por WhatsApp:";
 
-      // 2. Descarga de archivo .ics (Apple Calendar / Outlook)
-      icsDownloadBtn.onclick = () => {
-        const icsContent = [
-          "BEGIN:VCALENDAR",
-          "VERSION:2.0",
-          "PRODID:-//InvitacionGrado//ES",
-          "BEGIN:VEVENT",
-          `DTSTART:${startStamp}`,
-          `DTEND:${endStamp}`,
-          `SUMMARY:${title}`,
-          `DESCRIPTION:${details}`,
-          `LOCATION:${location}`,
-          "END:VEVENT",
-          "END:VCALENDAR"
-        ].join("\r\n");
+        const gcalUrl = new URL("https://calendar.google.com/calendar/render");
+        gcalUrl.searchParams.set("action", "TEMPLATE");
+        gcalUrl.searchParams.set("text", title);
+        gcalUrl.searchParams.set("dates", `${startStamp}/${endStamp}`);
+        gcalUrl.searchParams.set("details", details);
+        gcalUrl.searchParams.set("location", location);
+        googleCalBtn.href = gcalUrl.toString();
+        googleCalBtn.style.display = "inline-flex";
+        icsDownloadBtn.style.display = "inline-flex";
 
-        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "almuerzo-de-grado.ics";
-        link.click();
-        URL.revokeObjectURL(url);
-      };
+        icsDownloadBtn.onclick = () => {
+          const icsContent = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//InvitacionGrado//ES",
+            "BEGIN:VEVENT",
+            `DTSTART:${startStamp}`,
+            `DTEND:${endStamp}`,
+            `SUMMARY:${title}`,
+            `DESCRIPTION:${details}`,
+            `LOCATION:${location}`,
+            "END:VEVENT",
+            "END:VCALENDAR"
+          ].join("\r\n");
 
-      // 3. Enlace de WhatsApp con los datos del invitado
-      const waText = [
-        `¡Hola! Confirmo mi asistencia al almuerzo de grado de ${EVENT_CONFIG.graduateName} 🎓`,
-        `• Nombre: ${guestName}`,
-        `• Asistentes: ${guestCount}`,
-        `• Restricciones alimentarias: ${dietaryNotes}`,
-        guestMessage ? `• Mensaje: "${guestMessage}"` : ""
-      ].filter(Boolean).join("\n");
+          const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "almuerzo-de-grado.ics";
+          link.click();
+          URL.revokeObjectURL(url);
+        };
 
-      whatsappBtn.href = `https://wa.me/${EVENT_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+        const waText = `¡Hola! Soy ${guestName} y SÍ confirmo mi asistencia al almuerzo de grado de ${EVENT_CONFIG.graduateName} 🎓`;
+        whatsappBtn.href = `https://wa.me/${EVENT_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+      } else {
+        rsvpResultTitle.textContent = "¡Gracias por avisar!";
+        rsvpResultText.textContent = "Qué lástima que no puedas acompañarme en esta ocasión. Por favor confírmame por WhatsApp:";
+        googleCalBtn.style.display = "none";
+        icsDownloadBtn.style.display = "none";
+
+        const waText = `Hola ${EVENT_CONFIG.graduateName}, soy ${guestName}. Muchas felicidades por tu grado 🎓, pero lamentablemente no podré asistir al almuerzo.`;
+        whatsappBtn.href = `https://wa.me/${EVENT_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+      }
 
       rsvpForm.style.display = "none";
       rsvpSuccess.classList.add("is-visible");
-    });
+    }
+
+    document.getElementById("confirmYesBtn").addEventListener("click", () => handleRsvp(true));
+    document.getElementById("confirmNoBtn").addEventListener("click", () => handleRsvp(false));
   </script>
 </body>
 </html>
