@@ -263,6 +263,24 @@
     function saveGuests(guests) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
       renderGuests();
+    }
+
+    async function syncGuestsFromServer() {
+      try {
+        const res = await fetch("/api/invitados");
+        if (!res.ok) return;
+        const serverList = await res.json();
+        if (Array.isArray(serverList) && serverList.length > 0) {
+          const mapped = serverList.map((g) => ({
+            name: g.nombre,
+            inviteUrl: g.inviteUrl,
+            waUrl: g.waUrl
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+          renderGuests();
+        }
+      } catch {}
+    }
 
     const rsvpListEl = document.getElementById("rsvpList");
     const rsvpCountEl = document.getElementById("rsvpCount");
@@ -293,7 +311,7 @@
 
     refreshRsvpBtn.addEventListener("click", loadRsvps);
     loadRsvps();
-    }
+    syncGuestsFromServer();
 
     function renderGuests() {
       const guests = loadGuests();
@@ -382,6 +400,17 @@
         guests.unshift({ name, inviteUrl, waUrl });
         saveGuests(guests);
       }
+
+      fetch("/api/invitados", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: name,
+          inviteUrl,
+          waUrl,
+          fecha: new Date().toLocaleString("es-CO")
+        })
+      }).catch(() => {});
 
       copiedMsg.style.display = "none";
       resultBox.classList.add("is-visible");
