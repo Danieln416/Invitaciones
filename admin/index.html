@@ -178,6 +178,7 @@
       <button type="button" id="pickContactBtn" class="btn btn-outline" style="display:none;">
         📱 Elegir contacto del celular
       </button>
+      <span id="contactError" class="copied-msg" style="color:#b42318;"></span>
 
       <button type="submit" class="btn btn-primary">Generar invitación</button>
     </form>
@@ -209,10 +210,12 @@
     const previewBtn = document.getElementById("previewBtn");
     const copiedMsg = document.getElementById("copiedMsg");
     const pickContactBtn = document.getElementById("pickContactBtn");
+    const contactError = document.getElementById("contactError");
 
     if ("contacts" in navigator && "ContactsManager" in window) {
       pickContactBtn.style.display = "inline-flex";
       pickContactBtn.addEventListener("click", async () => {
+        contactError.style.display = "none";
         try {
           const contacts = await navigator.contacts.select(["name", "tel"], { multiple: false });
           if (contacts.length > 0) {
@@ -220,8 +223,9 @@
             if (c.name?.[0]) document.getElementById("guestName").value = c.name[0];
             if (c.tel?.[0]) document.getElementById("guestPhone").value = c.tel[0];
           }
-        } catch (_) {
-          // Usuario canceló la selección
+        } catch (err) {
+          contactError.textContent = "Tu navegador no permite abrir la agenda aquí. Deja el teléfono vacío y elige el contacto directo en WhatsApp.";
+          contactError.style.display = "block";
         }
       });
     }
