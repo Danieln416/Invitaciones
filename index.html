@@ -527,8 +527,7 @@
         </div>
         <div class="detail-item">
           <div class="detail-label">Lugar</div>
-          <div class="detail-value" id="eventVenue">Restaurante Jardín del Valle</div>
-          <div class="detail-sub" id="eventAddress">Av. Principal #123, Salón Terraza</div>
+          <div class="detail-value" id="eventAddress">Av. Calle 7 #6-42</div>
         </div>
       </div>
 
@@ -590,7 +589,6 @@
       // Formato ISO para cuenta regresiva y calendario (Año-Mes-DíaTHora:Minuto:Segundo)
       startISO: "2026-12-19T13:00:00",
       endISO: "2026-12-19T17:00:00",
-      venue: "Restaurante Jardín del Valle",
       address: "Av. Calle 7 #6-42",
       mapsUrl: "https://maps.app.goo.gl/xokJSmuzttgTxDT4A?g_st=ic",
       // Número de WhatsApp con código de país, sin '+' ni espacios (ej. 573001234567)
@@ -604,7 +602,6 @@
     document.getElementById("gradDegree").textContent = EVENT_CONFIG.degree;
     document.getElementById("eventDateText").textContent = EVENT_CONFIG.dateText;
     document.getElementById("eventTimeText").textContent = EVENT_CONFIG.timeText;
-    document.getElementById("eventVenue").textContent = EVENT_CONFIG.venue;
     document.getElementById("eventAddress").textContent = EVENT_CONFIG.address;
     document.getElementById("mapsLink").href = EVENT_CONFIG.mapsUrl;
     document.getElementById("footerName").textContent = EVENT_CONFIG.graduateName;
@@ -680,7 +677,7 @@
 
       const title = `Almuerzo de Grado - ${EVENT_CONFIG.graduateName}`;
       const details = `Celebración de ${EVENT_CONFIG.degree}.`;
-      const location = `${EVENT_CONFIG.venue}, ${EVENT_CONFIG.address}`;
+      const location = EVENT_CONFIG.address;
       const startStamp = toCalendarStamp(EVENT_CONFIG.startISO);
       const endStamp = toCalendarStamp(EVENT_CONFIG.endISO);
 
