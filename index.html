@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invitación · Almuerzo de Grado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #fffdf9;
+      --ink: #1f2421;
+      --muted: #5f655e;
+      --accent: #1b4332;
+      --accent-soft: #2d6a4f;
+      --gold: #c59b45;
+      --gold-light: #e7d3a3;
+      --envelope-body: #ebe4d8;
+      --envelope-flap: #e2d8c8;
+      --envelope-shadow: rgba(31, 36, 33, 0.16);
+      --border: rgba(31, 36, 33, 0.12);
+      --radius: 18px;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(197, 155, 69, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(27, 67, 50, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ---------- PANTALLA DEL SOBRE ---------- */
+    .envelope-stage {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .envelope-stage.is-hidden {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+    }
+
+    .envelope-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.75rem;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    .envelope-hint {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .envelope-btn {
+      position: relative;
+      width: min(340px, 88vw);
+      height: 220px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      perspective: 1000px;
+      padding: 0;
+      outline-offset: 8px;
+    }
+
+    .envelope-card-preview {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      height: 170px;
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      z-index: 2;
+    }
+
+    .envelope-card-preview span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .envelope-card-preview strong {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      color: var(--accent);
+      margin-top: 0.25rem;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: var(--envelope-body);
+      border-radius: 14px;
+      box-shadow: 0 22px 45px var(--envelope-shadow);
+      z-index: 1;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 14px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-front::before,
+    .envelope-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .envelope-front::before {
+      background: linear-gradient(135deg, #efe8dc 50%, transparent 50%);
+      opacity: 0.9;
+    }
+
+    .envelope-front::after {
+      background: linear-gradient(225deg, #e7dfd1 50%, transparent 50%);
+      opacity: 0.95;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: var(--envelope-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #d9b462, var(--gold) 65%, #9b762b);
+      color: #fffdf9;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      z-index: 5;
+      transition: transform 0.45s ease, opacity 0.4s ease;
+    }
+
+    .envelope-btn.is-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-btn.is-open .wax-seal {
+      transform: translateX(-50%) scale(0.75);
+      opacity: 0;
+    }
+
+    .envelope-btn.is-open .envelope-card-preview {
+      transform: translateY(-95px);
+    }
+
+    .open-cta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ---------- MICROSITIO PRINCIPAL ---------- */
+    .invite-main {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .invite-main.is-visible {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(1.5rem, 4vw, 2.75rem);
+      box-shadow: 0 18px 40px rgba(31, 36, 33, 0.06);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero {
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 6vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--accent);
+    }
+
+    .degree-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    .hero-quote {
+      max-width: 48ch;
+      margin: 1.25rem auto 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Cuenta regresiva */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .count-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 0.5rem;
+    }
+
+    .count-box strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .count-box span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* Detalles */
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      color: var(--accent);
+      margin-bottom: 1.15rem;
+      text-align: center;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .detail-item {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .detail-value {
+      font-weight: 600;
+      margin-top: 0.2rem;
+      color: var(--ink);
+    }
+
+    .detail-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.35rem;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: rgba(27, 67, 50, 0.06);
+    }
+
+    /* Formulario RSVP */
+    .rsvp-form {
+      display: grid;
+      gap: 1rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .field input:user-invalid,
+    .field select:user-invalid {
+      border-color: #b42318;
+    }
+
+    .rsvp-success {
+      display: none;
+      text-align: center;
+      padding: 1.25rem;
+      background: rgba(27, 67, 50, 0.06);
+      border: 1px solid rgba(27, 67, 50, 0.2);
+      border-radius: 14px;
+      margin-top: 1rem;
+    }
+
+    .rsvp-success.is-visible {
+      display: block;
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    .rsvp-success h3 {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: SOBRE ANIMADO -->
+  <section class="envelope-stage" id="envelopeStage" aria-label="Sobre de invitación">
+    <div class="envelope-wrapper">
+      <p class="envelope-hint">Tienes una invitación especial</p>
+
+      <button
+        type="button"
+        class="envelope-btn"
+        id="envelopeBtn"
+        aria-expanded="false"
+        aria-label="Abrir sobre de invitación"
+      >
+        <div class="envelope-back"></div>
+        <div class="envelope-card-preview">
+          <span>Almuerzo de Grado</span>
+          <strong id="previewName">Sofía Martínez</strong>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal" id="waxSeal">SM</div>
+      </button>
+
+      <p class="open-cta">Toca el sello para abrir</p>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: MICROSITIO -->
+  <main class="invite-main" id="inviteMain">
+    <section class="card hero">
+      <span class="eyebrow">Almuerzo de Celebración</span>
+      <h1 id="gradName">Sofía Martínez</h1>
+      <p class="degree-subtitle" id="gradDegree">Graduación en Ingeniería de Sistemas</p>
+      <p class="hero-quote">
+        Después de tanto esfuerzo, quiero compartir la alegría de este logro con las personas que han sido parte de mi camino. ¡Acompáñame a brindar y almorzar juntos!
+      </p>
+
+      <div class="countdown" aria-label="Cuenta regresiva para el almuerzo">
+        <div class="count-box"><strong id="cdDays">00</strong><span>Días</span></div>
+        <div class="count-box"><strong id="cdHours">00</strong><span>Horas</span></div>
+        <div class="count-box"><strong id="cdMins">00</strong><span>Min</span></div>
+        <div class="count-box"><strong id="cdSecs">00</strong><span>Seg</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Detalles del Almuerzo</h2>
+      <div class="details-grid">
+        <div class="detail-item">
+          <div class="detail-label">Fecha</div>
+          <div class="detail-value" id="eventDateText">Sábado, 19 de Diciembre de 2026</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Hora</div>
+          <div class="detail-value" id="eventTimeText">12:30 p.m.</div>
+          <div class="detail-sub">Recepción y brindis de bienvenida</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Lugar</div>
+          <div class="detail-value" id="eventVenue">Restaurante Jardín del Valle</div>
+          <div class="detail-sub" id="eventAddress">Av. Principal #123, Salón Terraza</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <a id="mapsLink" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer">
+          📍 Ver ubicación en Google Maps
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Confirma tu asistencia</h2>
+      <form class="rsvp-form" id="rsvpForm">
+        <div class="field">
+          <label for="guestName">Tu nombre completo</label>
+          <input id="guestName" name="guestName" type="text" required autocomplete="name" placeholder="Ej. Camila Rodríguez" />
+        </div>
+
+        <div class="field">
+          <label for="guestCount">Número de asistentes</label>
+          <select id="guestCount" name="guestCount" required>
+            <option value="1">1 persona</option>
+            <option value="2">2 personas</option>
+            <option value="3">3 personas</option>
+            <option value="4">4 personas</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="dietaryNotes">Restricciones alimentarias o alergias (opcional)</label>
+          <input id="dietaryNotes" name="dietaryNotes" type="text" placeholder="Ej. Vegetariano, sin gluten, ninguna" />
+        </div>
+
+        <div class="field">
+          <label for="guestMessage">Mensaje para el graduado (opcional)</label>
+          <textarea id="guestMessage" name="guestMessage" rows="2" placeholder="¡Muchas felicidades!"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Confirmar asistencia</button>
+      </form>
+
+      <div class="rsvp-success" id="rsvpSuccess" aria-live="polite">
+        <h3>¡Gracias por confirmar!</h3>
+        <p>Tu lugar está reservado. Ahora puedes guardar el evento en tu calendario o enviarme tu confirmación por WhatsApp:</p>
+        <div class="actions-row">
+          <a id="googleCalBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">
+            📅 Agregar a Google Calendar
+          </a>
+          <button type="button" id="icsDownloadBtn" class="btn btn-outline">
+            🍎 Descargar para Apple / Outlook (.ics)
+          </button>
+          <a id="whatsappBtn" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer">
+            💬 Enviar confirmación por WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Con cariño, <span id="footerName">Sofía Martínez</span> · ¡Te espero para celebrar!</p>
+    </footer>
+  </main>
+
+  <script>
+    // ==========================================================
+    // CONFIGURACIÓN DEL EVENTO (Edita estos datos con los tuyos)
+    // ==========================================================
+    const EVENT_CONFIG = {
+      graduateName: "Sofía Martínez",
+      initials: "SM",
+      degree: "Graduación en Ingeniería de Sistemas",
+      dateText: "Sábado, 19 de Diciembre de 2026",
+      timeText: "12:30 p.m.",
+      // Formato ISO para cuenta regresiva y calendario (Año-Mes-DíaTHora:Minuto:Segundo)
+      startISO: "2026-12-19T12:30:00",
+      endISO: "2026-12-19T16:30:00",
+      venue: "Restaurante Jardín del Valle",
+      address: "Av. Principal #123, Salón Terraza",
+      mapsUrl: "https://maps.google.com/?q=Restaurante+Jardin+del+Valle",
+      // Número de WhatsApp con código de país, sin '+' ni espacios (ej. 573001234567)
+      whatsappNumber: "573001234567"
+    };
+
+    // Poblar datos en la página
+    document.getElementById("previewName").textContent = EVENT_CONFIG.graduateName;
+    document.getElementById("waxSeal").textContent = EVENT_CONFIG.initials;
+    document.getElementById("gradName").textContent = EVENT_CONFIG.graduateName;
+    document.getElementById("gradDegree").textContent = EVENT_CONFIG.degree;
+    document.getElementById("eventDateText").textContent = EVENT_CONFIG.dateText;
+    document.getElementById("eventTimeText").textContent = EVENT_CONFIG.timeText;
+    document.getElementById("eventVenue").textContent = EVENT_CONFIG.venue;
+    document.getElementById("eventAddress").textContent = EVENT_CONFIG.address;
+    document.getElementById("mapsLink").href = EVENT_CONFIG.mapsUrl;
+    document.getElementById("footerName").textContent = EVENT_CONFIG.graduateName;
+
+    // Animación del sobre
+    const envelopeBtn = document.getElementById("envelopeBtn");
+    const envelopeStage = document.getElementById("envelopeStage");
+    const inviteMain = document.getElementById("inviteMain");
+
+    envelopeBtn.addEventListener("click", () => {
+      envelopeBtn.classList.add("is-open");
+      envelopeBtn.setAttribute("aria-expanded", "true");
+
+      setTimeout(() => {
+        envelopeStage.classList.add("is-hidden");
+        inviteMain.classList.add("is-visible");
+      }, 950);
+    });
+
+    // Cuenta regresiva
+    const targetTime = new Date(EVENT_CONFIG.startISO).getTime();
+    function updateCountdown() {
+      const diff = Math.max(0, targetTime - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Utilidad para formato de fechas en calendario (YYYYMMDDTHHMMSS)
+    function toCalendarStamp(isoString) {
+      return isoString.replace(/[-:]/g, "").split(".")[0];
+    }
+
+    // Confirmación RSVP + Calendario + WhatsApp
+    const rsvpForm = document.getElementById("rsvpForm");
+    const rsvpSuccess = document.getElementById("rsvpSuccess");
+    const googleCalBtn = document.getElementById("googleCalBtn");
+    const icsDownloadBtn = document.getElementById("icsDownloadBtn");
+    const whatsappBtn = document.getElementById("whatsappBtn");
+
+    rsvpForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const guestName = document.getElementById("guestName").value.trim();
+      const guestCount = document.getElementById("guestCount").value;
+      const dietaryNotes = document.getElementById("dietaryNotes").value.trim() || "Ninguna";
+      const guestMessage = document.getElementById("guestMessage").value.trim();
+
+      const title = `Almuerzo de Grado - ${EVENT_CONFIG.graduateName}`;
+      const details = `Celebración de ${EVENT_CONFIG.degree}.`;
+      const location = `${EVENT_CONFIG.venue}, ${EVENT_CONFIG.address}`;
+      const startStamp = toCalendarStamp(EVENT_CONFIG.startISO);
+      const endStamp = toCalendarStamp(EVENT_CONFIG.endISO);
+
+      // 1. Enlace a Google Calendar
+      const gcalUrl = new URL("https://calendar.google.com/calendar/render");
+      gcalUrl.searchParams.set("action", "TEMPLATE");
+      gcalUrl.searchParams.set("text", title);
+      gcalUrl.searchParams.set("dates", `${startStamp}/${endStamp}`);
+      gcalUrl.searchParams.set("details", details);
+      gcalUrl.searchParams.set("location", location);
+      googleCalBtn.href = gcalUrl.toString();
+
+      // 2. Descarga de archivo .ics (Apple Calendar / Outlook)
+      icsDownloadBtn.onclick = () => {
+        const icsContent = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//InvitacionGrado//ES",
+          "BEGIN:VEVENT",
+          `DTSTART:${startStamp}`,
+          `DTEND:${endStamp}`,
+          `SUMMARY:${title}`,
+          `DESCRIPTION:${details}`,
+          `LOCATION:${location}`,
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "almuerzo-de-grado.ics";
+        link.click();
+        URL.revokeObjectURL(url);
+      };
+
+      // 3. Enlace de WhatsApp con los datos del invitado
+      const waText = [
+        `¡Hola! Confirmo mi asistencia al almuerzo de grado de ${EVENT_CONFIG.graduateName} 🎓`,
+        `• Nombre: ${guestName}`,
+        `• Asistentes: ${guestCount}`,
+        `• Restricciones alimentarias: ${dietaryNotes}`,
+        guestMessage ? `• Mensaje: "${guestMessage}"` : ""
+      ].filter(Boolean).join("\n");
+
+      whatsappBtn.href = `https://wa.me/${EVENT_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
+
+      rsvpForm.style.display = "none";
+      rsvpSuccess.classList.add("is-visible");
+    });
+  </script>
+</body>
+</html>
