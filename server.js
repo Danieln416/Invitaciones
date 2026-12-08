@@ -4,24 +4,25 @@ const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "confirmaciones.json");
+const INVITED_FILE = path.join(__dirname, "invitados.json");
 
-function readConfirmations() {
+function readJson(filePath) {
   try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
+    return JSON.parse(fs.readFileSync(filePath, "utf8"));
   } catch {
     return [];
   }
 }
 
-function saveConfirmation(entry) {
-  const list = readConfirmations();
+function saveToJson(filePath, entry) {
+  const list = readJson(filePath);
   const idx = list.findIndex((item) => item.nombre.toLowerCase() === entry.nombre.toLowerCase());
   if (idx >= 0) {
     list[idx] = entry;
   } else {
     list.unshift(entry);
   }
-  fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), "utf8");
+  fs.writeFileSync(filePath, JSON.stringify(list, null, 2), "utf8");
 }
 
 function sendJson(res, status, data) {
@@ -60,7 +61,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (urlPath === "/api/rsvp" && req.method === "GET") {
-    sendJson(res, 200, readConfirmations());
+    sendJson(res, 200, readJson(DATA_FILE));
     return;
   }
 
@@ -71,9 +72,35 @@ const server = http.createServer((req, res) => {
       try {
         const data = JSON.parse(body);
         if (!data.nombre) return sendJson(res, 400, { error: "Falta el nombre" });
-        saveConfirmation({
+        saveToJson(DATA_FILE, {
           nombre: String(data.nombre).trim(),
           asiste: data.asiste === "No" ? "No" : "Sí",
+          fecha: data.fecha || new Date().toLocaleString("es-CO")
+        });
+        sendJson(res, 200, { ok: true });
+      } catch {
+        sendJson(res, 400, { error: "JSON inválido" });
+      }
+    });
+    return;
+  }
+
+  if (urlPath === "/api/invitados" && req.method === "GET") {
+    sendJson(res, 200, readJson(INVITED_FILE));
+    return;
+  }
+
+  if (urlPath === "/api/invitados" && req.method === "POST") {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      try {
+        const data = JSON.parse(body);
+        if (!data.nombre) return sendJson(res, 400, { error: "Falta el nombre" });
+        saveToJson(INVITED_FILE, {
+          nombre: String(data.nombre).trim(),
+          inviteUrl: data.inviteUrl || "",
+          waUrl: data.waUrl || "",
           fecha: data.fecha || new Date().toLocaleString("es-CO")
         });
         sendJson(res, 200, { ok: true });
